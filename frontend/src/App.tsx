@@ -45,7 +45,7 @@ function App() {
 
   return (
     <main>
-      <h1>Eneba Marketplace</h1>
+      <h1>Mimic Marketplace</h1>
       <h2>Backend health</h2>
       {state.kind === 'loading' && <p>Checking…</p>}
       {state.kind === 'error' && <p className="error">Backend unreachable: {state.message}</p>}
