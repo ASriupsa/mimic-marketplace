@@ -1,0 +1,6 @@
+# Files Docker must not copy into the build: local build output is never needed,
+# and leaving it out keeps the build fast and the image clean.
+bin/
+*.exe
+Dockerfile
+.dockerignore

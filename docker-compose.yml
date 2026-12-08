@@ -1,7 +1,8 @@
 # Local development services. Production uses Neon instead of this container.
 services:
   db:
-    image: postgres:17-alpine
+    # Same major version as production (Neon), so local tests match what runs live.
+    image: postgres:18-alpine
     environment:
       # Local-only credentials. Production reads DATABASE_URL from the host's settings.
       POSTGRES_USER: eneba
@@ -10,7 +11,9 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # From Postgres 18 the image keeps data in a per-version folder under
+      # /var/lib/postgresql, so the volume is mounted there rather than at .../data.
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U eneba -d eneba"]
       interval: 5s
