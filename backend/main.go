@@ -4,15 +4,23 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"eneba-marketplace/backend/internal/database"
 )
 
 func main() {
+	// `go run . -seed` loads demo data and exits instead of starting the server.
+	seed := flag.Bool("seed", false, "load demo data into an empty database, then exit")
+	flag.Parse()
+
 	// Settings come from environment variables so the same binary runs locally
 	// and in production (Render sets PORT and DATABASE_URL for us there).
 	// The defaults match docker-compose.yml, so local development needs no setup.
@@ -21,11 +29,22 @@ func main() {
 
 	// A pool keeps a few connections open and lends one to each request, so a
 	// request does not pay the cost of opening a fresh connection.
-	// pgxpool.New only parses the URL; it connects on first use. That means a
-	// down database does not stop the server from starting: /api/health reports it instead.
+	// pgxpool.New only parses the URL; the first connection is made by the
+	// migration step below.
 	pool, err := pgxpool.New(context.Background(), dbURL)
 	if err != nil {
 		log.Fatalf("invalid DATABASE_URL: %v", err)
+	}
+
+	// Migrations run before the server accepts requests, so handlers never meet
+	// an older schema than the one they were written for. If the database is
+	// down at startup, the process exits; Render restarts it, which retries.
+	if err := setUpDatabase(pool, *seed); err != nil {
+		log.Fatal(err)
+	}
+	if *seed {
+		log.Print("seed: done")
+		return
 	}
 	// The pool is not closed explicitly: the server runs until the process is
 	// killed, and the operating system closes its connections then.
@@ -50,6 +69,25 @@ func main() {
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// setUpDatabase brings the schema up to date and, if seed is true, loads demo data.
+// It is a separate function so that `defer cancel()` runs when setup finishes,
+// rather than when main returns (which, for the server, is never).
+func setUpDatabase(pool *pgxpool.Pool, seed bool) error {
+	// Generous limit: Neon's free tier can take a few seconds to wake up.
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	if err := database.Migrate(ctx, pool); err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+	if seed {
+		if err := database.Seed(ctx, pool); err != nil {
+			return fmt.Errorf("seed: %w", err)
+		}
+	}
+	return nil
 }
 
 // healthResponse is the JSON body of GET /api/health.
