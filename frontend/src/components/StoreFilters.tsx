@@ -1,6 +1,7 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import type { Filters } from '../api'
 import { centsToEuros, eurosToCents } from '../money'
+import './StoreFilters.css'
 
 type Props = {
   filters: Filters | undefined // undefined while /api/filters is loading
@@ -9,19 +10,15 @@ type Props = {
   change: (edit: (p: URLSearchParams) => void) => void
 }
 
-// The keys must match sortOrders in backend/store.go.
-const sortLabels: Record<string, string> = {
-  newest: 'Newest',
-  price_asc: 'Price: low to high',
-  price_desc: 'Price: high to low',
-  name: 'Name: A to Z',
-}
-
-// StoreFilters is the store's left column. The URL is the only place filter
-// values are kept: this component reads them from params and writes them back
-// through change, so a filtered page can be bookmarked, shared, and undone with
-// the browser's Back button.
+// StoreFilters is the store's left column: one panel per filter, as on Eneba.
+// The URL is the only place filter values are kept: this component reads them
+// from params and writes them back through change, so a filtered page can be
+// bookmarked, shared, and undone with the browser's Back button.
 export function StoreFilters({ filters, params, change }: Props) {
+  // Whether the panels are open on a phone. This is screen state, not a filter,
+  // so it lives in useState rather than in the URL.
+  const [open, setOpen] = useState(false)
+
   // A checkbox adds or removes one value of a repeated param (?platform=a&platform=b).
   function toggle(key: string, slug: string) {
     change((p) => {
@@ -32,12 +29,12 @@ export function StoreFilters({ filters, params, change }: Props) {
     })
   }
 
-  // Text boxes are applied together when the form is submitted (Enter or Apply).
-  function applyText(event: FormEvent<HTMLFormElement>) {
+  // The price boxes are applied together when the form is submitted (Enter or Apply),
+  // not on every keystroke: typing "25" would otherwise filter by "2" first.
+  function applyPrice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault() // stop the browser's own form submit, which would reload the page
     const form = new FormData(event.currentTarget)
     change((p) => {
-      setOrDelete(p, 'q', String(form.get('q') ?? '').trim())
       setOrDelete(p, 'min_price', centsParam(String(form.get('min') ?? '')))
       setOrDelete(p, 'max_price', centsParam(String(form.get('max') ?? '')))
     })
@@ -45,46 +42,69 @@ export function StoreFilters({ filters, params, change }: Props) {
 
   const minCents = params.get('min_price')
   const maxCents = params.get('max_price')
+  // Each ticked box counts once; a price range counts once.
+  const activeCount =
+    params.getAll('platform').length +
+    params.getAll('region').length +
+    (minCents !== null || maxCents !== null ? 1 : 0)
 
   return (
-    <aside className="filters">
-      {/* key: when the URL changes (Back button, Clear all), React rebuilds the
-          form so the boxes show the URL's values instead of stale typing. */}
-      <form key={params.toString()} onSubmit={applyText} className="filter-group">
-        <label>
-          Name
-          <input name="q" type="search" defaultValue={params.get('q') ?? ''} placeholder="e.g. elden" />
-        </label>
-        <div className="price-range">
-          <label>
-            Min €
-            <input name="min" inputMode="decimal" defaultValue={minCents ? centsToEuros(Number(minCents)) : ''} />
-          </label>
-          <label>
-            Max €
-            <input name="max" inputMode="decimal" defaultValue={maxCents ? centsToEuros(Number(maxCents)) : ''} />
-          </label>
-        </div>
-        <button type="submit">Apply</button>
-      </form>
+    // On phones the panels are hidden until the Filters button opens them (see
+    // StoreFilters.css); on wider screens the button is hidden and panels always show.
+    <aside className={open ? 'filters filters-open' : 'filters'} aria-label="Filters">
+      <button
+        type="button"
+        className="button filters-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? 'Hide filters' : 'Filters'}
+        {activeCount > 0 && ` (${activeCount})`}
+      </button>
 
-      <label className="filter-group">
-        Sort by
-        <select value={params.get('sort') ?? 'newest'} onChange={(e) => change((p) => p.set('sort', e.target.value))}>
-          {Object.entries(sortLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <section className="filters-panel">
+        <h2 className="filters-title">Price range (EUR)</h2>
+        {/* key: when the URL changes (Back button, Clear filters), React rebuilds
+            the form so the boxes show the URL's values instead of stale typing. */}
+        <form key={params.toString()} onSubmit={applyPrice} className="filters-price">
+          <input
+            className="input"
+            name="min"
+            inputMode="decimal"
+            placeholder="Min"
+            aria-label="Minimum price in euros"
+            defaultValue={minCents ? centsToEuros(Number(minCents)) : ''}
+          />
+          <span aria-hidden="true">–</span>
+          <input
+            className="input"
+            name="max"
+            inputMode="decimal"
+            placeholder="Max"
+            aria-label="Maximum price in euros"
+            defaultValue={maxCents ? centsToEuros(Number(maxCents)) : ''}
+          />
+          <button type="submit" className="button filters-apply">
+            Apply
+          </button>
+        </form>
+      </section>
 
       <CheckboxGroup title="Platform" paramKey="platform" options={filters?.platforms} params={params} toggle={toggle} />
       <CheckboxGroup title="Region" paramKey="region" options={filters?.regions} params={params} toggle={toggle} />
 
-      <button type="button" onClick={() => change((p) => [...p.keys()].forEach((k) => p.delete(k)))}>
-        Clear all
-      </button>
+      {activeCount > 0 && (
+        <button
+          type="button"
+          className="button filters-clear"
+          // Keeps the search (q) and sort: only the filters in this column are cleared.
+          onClick={() =>
+            change((p) => ['platform', 'region', 'min_price', 'max_price'].forEach((k) => p.delete(k)))
+          }
+        >
+          Clear filters
+        </button>
+      )}
     </aside>
   )
 }
@@ -100,11 +120,11 @@ type GroupProps = {
 function CheckboxGroup({ title, paramKey, options, params, toggle }: GroupProps) {
   const selected = params.getAll(paramKey)
   return (
-    <fieldset className="filter-group">
-      <legend>{title}</legend>
-      {options === undefined && <p>Loading…</p>}
+    <fieldset className="filters-panel">
+      <legend className="filters-title">{title}</legend>
+      {options === undefined && <p className="filters-loading">Loading…</p>}
       {options?.map((o) => (
-        <label key={o.slug} className="checkbox">
+        <label key={o.slug} className="filters-checkbox">
           <input type="checkbox" checked={selected.includes(o.slug)} onChange={() => toggle(paramKey, o.slug)} />
           {o.name}
         </label>

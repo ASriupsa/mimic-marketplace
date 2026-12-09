@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiError } from './api'
+// Metropolis is Eneba's typeface (public domain). Only the three weights the
+// site uses, and only Latin characters, to keep the download small.
+import '@fontsource/metropolis/latin-400.css'
+import '@fontsource/metropolis/latin-600.css'
+import '@fontsource/metropolis/latin-800.css'
 import './index.css'
 import App from './App.tsx'
 

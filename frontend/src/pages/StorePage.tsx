@@ -1,22 +1,25 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { fetchFilters, fetchProducts } from '../api'
+import { fetchProducts, useFilters } from '../api'
 import { Pager } from '../components/Pager'
 import { ProductTile } from '../components/ProductTile'
 import { StoreFilters } from '../components/StoreFilters'
+import './StorePage.css'
+
+// The keys must match sortOrders in backend/store.go.
+const sortLabels: Record<string, string> = {
+  newest: 'Newest',
+  price_asc: 'Price: low to high',
+  price_desc: 'Price: high to low',
+  name: 'Name: A to Z',
+}
 
 // StorePage lists every product, filtered and sorted by the URL's search params.
 // The params use the backend's names, so they are passed to /api/products as they are.
 export function StorePage() {
   const [params, setParams] = useSearchParams()
-
-  // Platforms and regions almost never change: fetch them once per visit.
-  const filters = useQuery({
-    queryKey: ['filters'],
-    queryFn: ({ signal }) => fetchFilters(signal),
-    staleTime: Infinity,
-  })
+  const filters = useFilters()
 
   // The query key contains the params, so each filter combination is cached
   // separately and a change of filters starts a new request (aborting the old one).
@@ -55,35 +58,65 @@ export function StorePage() {
     window.scrollTo({ top: 0 })
   }
 
+  const query = params.get('q') ?? ''
   const data = products.data
   const pageCount = data ? Math.ceil(data.total / data.page_size) : 0
 
   return (
-    <div className="store">
-      <StoreFilters filters={filters.data} params={params} change={change} />
+    <>
+      <h1 className="store-heading">{query ? `Results for “${query}”` : 'All games'}</h1>
 
-      <section className="results" aria-busy={products.isFetching}>
-        {products.isPending && <p>Loading games…</p>}
-        {products.isError && <p className="error">Could not load games: {products.error.message}</p>}
+      <div className="store">
+        <StoreFilters filters={filters.data} params={params} change={change} />
 
-        {data && (
-          <>
-            <p className="result-count">
-              {data.total} {data.total === 1 ? 'game' : 'games'}
+        <section className="store-results" aria-busy={products.isFetching}>
+          <div className="store-toolbar">
+            <p className="store-count">
+              Results found: <strong>{data ? data.total : '…'}</strong>
             </p>
-            {data.items.length === 0 ? (
-              <p>No games match these filters.</p>
-            ) : (
-              <div className="grid">
-                {data.items.map((product) => (
-                  <ProductTile key={product.slug} product={product} platformNames={platformNames} />
-                ))}
-              </div>
+
+            {query && (
+              <button
+                type="button"
+                className="store-chip"
+                aria-label={`Remove search “${query}”`}
+                onClick={() => change((p) => p.delete('q'))}
+              >
+                Search: {query}
+                <span aria-hidden="true">×</span>
+              </button>
             )}
-            <Pager page={data.page} pageCount={pageCount} onPageChange={goToPage} />
-          </>
-        )}
-      </section>
-    </div>
+
+            <label className="store-sort">
+              Sort by
+              <select value={params.get('sort') ?? 'newest'} onChange={(e) => change((p) => p.set('sort', e.target.value))}>
+                {Object.entries(sortLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {products.isPending && <p className="store-message">Loading games…</p>}
+          {products.isError && (
+            <p className="store-message error">Could not load games: {products.error.message}</p>
+          )}
+
+          {data && data.items.length === 0 && (
+            <p className="store-message">No games match these filters. Try removing some.</p>
+          )}
+          {data && data.items.length > 0 && (
+            <div className="store-grid">
+              {data.items.map((product) => (
+                <ProductTile key={product.slug} product={product} platformNames={platformNames} />
+              ))}
+            </div>
+          )}
+          {data && <Pager page={data.page} pageCount={pageCount} onPageChange={goToPage} />}
+        </section>
+      </div>
+    </>
   )
 }

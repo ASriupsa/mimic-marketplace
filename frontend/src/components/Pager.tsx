@@ -1,3 +1,5 @@
+import './Pager.css'
+
 type Props = {
   page: number
   pageCount: number
@@ -12,13 +14,13 @@ export function Pager({ page, pageCount, onPageChange }: Props) {
   }
   return (
     <nav className="pager" aria-label="Pages">
-      <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+      <button type="button" className="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
         Previous
       </button>
-      <span>
+      <span className="pager-status">
         Page {page} of {pageCount}
       </span>
-      <button type="button" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}>
+      <button type="button" className="button" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}>
         Next
       </button>
     </nav>

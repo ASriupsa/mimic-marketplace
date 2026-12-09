@@ -1,0 +1,102 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-card);
+  text-decoration: none;
+  /* The outline is invisible until hover, so the layout never shifts. */
+  outline: 1px solid transparent;
+  transition: outline-color 0.15s;
+}
+
+.tile:hover {
+  outline-color: rgb(255 255 255 / 50%);
+}
+
+.tile-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4; /* portrait, like box art */
+  object-fit: cover;
+}
+
+/*
+  Generated cover: a diagonal gradient between two neighbouring hues, with a
+  soft light patch in the top corner. hsl() takes hue, saturation, lightness;
+  --hue is set per tile from the game's slug (see cover.ts).
+*/
+.tile-cover-generated {
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-3);
+  background:
+    radial-gradient(circle at 85% 10%, rgb(255 255 255 / 30%), transparent 45%),
+    linear-gradient(160deg, hsl(var(--hue) 75% 55%), hsl(calc(var(--hue) + 50) 70% 28%));
+  overflow: hidden;
+}
+
+.tile-cover-title {
+  /* Show at most four lines; longer names end with "…". */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+}
+
+.tile-platforms {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-overlay);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+/* `> *` has the same weight as one class, so the rules below can still set a margin. */
+.tile-body > * {
+  margin: 0;
+}
+
+.tile-name {
+  font-size: 0.875rem;
+  font-weight: 800;
+  /* Two lines at most, so every card's price sits at the same height. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.5em;
+}
+
+.tile-offers {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-positive);
+}
+
+.tile-from {
+  margin-top: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
+.tile-price {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+}

@@ -1,161 +1,156 @@
-/* Layout only. Eneba's colours, type and components arrive in step 5. */
+/*
+  Global styles: design tokens and base element styles. Each component keeps
+  its own CSS file next to it (ProductTile.css, ...); those files are global
+  too, so their class names start with the component's name to avoid clashes.
+
+  The tokens are measured from eneba.com (computed styles, December 2026).
+  Components use the token names, never raw colours, so the palette can be
+  changed in one place.
+*/
 :root {
-  font-family: system-ui, sans-serif;
-  color: #fff;
-  background: #1a1035;
+  /* Surfaces, from the page background to the darkest panel. */
+  --color-bg: #4618ac; /* page */
+  --color-surface: #5825cc; /* filter panels */
+  --color-surface-deep: #351183; /* menus, inputs, dialogs */
+  --color-card: #1f0a4d; /* product card body */
+  --color-overlay: rgb(0 0 0 / 25%); /* bars laid over the page, e.g. the menu row */
+
+  /* Text. */
+  --color-text: #fff;
+  --color-text-muted: #b3aac9;
+
+  /* Accents. Yellow is the one call to action; green marks good news. */
+  --color-accent: #fad318;
+  --color-accent-text: #000; /* text on yellow */
+  --color-positive: #23c299;
+  --color-error: #ff8a8a;
+
+  --border-input: 1px solid rgb(255 255 255 / 70%);
+
+  --font: 'Metropolis', Arial, Helvetica, sans-serif;
+
+  /* Spacing steps, so gaps across the site come from one short scale. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 2rem;
+
+  --page-width: 80rem;
+
+  font-family: var(--font);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+  /* Let form controls (scrollbars, date pickers) use their dark variants. */
+  color-scheme: dark;
+}
+
+/* Sizes include padding and border, so a 100%-wide input never overflows. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
 a {
   color: inherit;
 }
 
-.site-header {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #ffffff22;
+/* Form controls do not inherit the page font by default. */
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
 }
 
-.logo {
-  font-weight: 700;
-  text-decoration: none;
+/* Keyboard users see where they are; mouse clicks do not leave a ring. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-main {
-  max-width: 80rem;
+/* The content column every page sits in. */
+.page {
+  max-width: var(--page-width);
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: var(--space-6) var(--space-5);
+}
+
+/* ---- Shared components ---- */
+
+/* Eneba's buttons: square, heavy type. The yellow one is the main action. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-text);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 800;
+  font-size: 0.875rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 10%);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: #ffe04d;
+}
+
+.input {
+  min-height: 2.5rem;
+  width: 100%;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: 0;
+  background: var(--color-surface-deep);
+  font-weight: 600;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
 }
 
 .error {
-  color: #f87171;
+  color: var(--color-error);
 }
 
-/* Store: filter column on the left, results on the right. */
-.store {
-  display: grid;
-  grid-template-columns: 15rem 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-/* Narrow screens: filters above the results. */
-@media (max-width: 48rem) {
-  .store {
-    grid-template-columns: 1fr;
-  }
-}
-
-.filters {
+/* A simple centred page for messages (not found, placeholders). */
+.message-page {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-
-.filter-group legend {
-  font-weight: 600;
-  margin-bottom: 0.4rem;
-}
-
-/* Text inputs and the sort menu sit under their label text. */
-.filters form label,
-label.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.price-range {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.price-range input {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.checkbox {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-/* Results dim slightly while new ones load over the old (keepPreviousData). */
-.results[aria-busy='true'] .grid {
-  opacity: 0.6;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 1rem;
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  background: #ffffff10;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  text-decoration: none;
-}
-
-.tile-cover {
-  aspect-ratio: 3 / 4;
-  width: 100%;
-  object-fit: cover;
-}
-
-.tile-cover-empty {
-  display: grid;
-  place-items: center;
-  font-size: 3rem;
-  font-weight: 700;
-  background: #ffffff18;
-}
-
-.tile-body {
-  padding: 0.75rem;
-}
-
-.tile-body p,
-.tile-name {
-  margin: 0 0 0.3rem;
-}
-
-.tile-name {
-  font-size: 1rem;
-}
-
-.tile-platforms,
-.tile-offers,
-.tile-from {
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-
-.tile-price {
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.pager {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: center;
-  margin-top: 1.5rem;
+  gap: var(--space-4);
+  align-items: flex-start;
+  max-width: 40rem;
+  margin: var(--space-6) auto;
 }

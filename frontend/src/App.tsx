@@ -1,16 +1,13 @@
 import { Link, Navigate, Route, Routes, useParams } from 'react-router'
+import { SiteHeader } from './components/SiteHeader'
 import { StorePage } from './pages/StorePage'
 
 // App maps URLs to pages. Every page shares the header above <Routes>.
 export default function App() {
   return (
     <>
-      <header className="site-header">
-        <Link to="/store" className="logo">
-          Mimic Marketplace
-        </Link>
-      </header>
-      <main>
+      <SiteHeader />
+      <main className="page">
         <Routes>
           {/* No homepage until step 10; the store is the start page until then. */}
           <Route path="/" element={<Navigate to="/store" replace />} />
@@ -28,19 +25,24 @@ export default function App() {
 function ProductPlaceholder() {
   const { slug } = useParams()
   return (
-    <section>
+    <section className="message-page">
       <h1>{slug}</h1>
       <p>The product page arrives in step 7.</p>
-      <Link to="/store">Back to the store</Link>
+      <Link to="/store" className="button button-primary">
+        Back to the store
+      </Link>
     </section>
   )
 }
 
 function NotFound() {
   return (
-    <section>
+    <section className="message-page">
       <h1>Page not found</h1>
-      <Link to="/store">Go to the store</Link>
+      <p>There is nothing at this address.</p>
+      <Link to="/store" className="button button-primary">
+        Go to the store
+      </Link>
     </section>
   )
 }

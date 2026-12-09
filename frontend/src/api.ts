@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query'
+
 // Everything that talks to the Go backend lives here, so pages never build URLs
 // or parse responses themselves.
 //
@@ -57,6 +59,17 @@ async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export function fetchFilters(signal?: AbortSignal): Promise<Filters> {
   return getJSON<Filters>('/api/filters', signal)
+}
+
+// useFilters is shared by the header menu and the store's filter panel. Both use
+// the same query key, so TanStack Query makes one request and both read the
+// cached result. Platforms and regions almost never change: fetch once per visit.
+export function useFilters() {
+  return useQuery({
+    queryKey: ['filters'],
+    queryFn: ({ signal }) => fetchFilters(signal),
+    staleTime: Infinity,
+  })
 }
 
 // fetchProducts passes the store's search params straight through: the page

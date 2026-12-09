@@ -1,0 +1,94 @@
+.store-heading {
+  margin-bottom: var(--space-5);
+  font-size: 1.875rem;
+  font-weight: 800;
+}
+
+/* Filter column on the left, results on the right, as on Eneba. */
+.store {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.store-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.store-count {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* The active search, removable with one click. */
+.store-chip {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  background: var(--color-surface-deep);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.store-chip span {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.store-chip:hover span {
+  color: var(--color-accent);
+}
+
+/* Sort sits at the right end of the toolbar. */
+.store-sort {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.store-sort select {
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: var(--color-surface-deep);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.store-message {
+  margin: var(--space-6) 0;
+}
+
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: var(--space-4);
+}
+
+/* Results dim slightly while new ones load over the old (keepPreviousData). */
+.store-results[aria-busy='true'] .store-grid {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+/* Narrow screens: filters above the results. */
+@media (max-width: 48rem) {
+  .store {
+    grid-template-columns: 1fr;
+  }
+
+  .store-grid {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-3);
+  }
+}
