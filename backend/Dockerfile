@@ -19,8 +19,10 @@ RUN CGO_ENABLED=0 go build -o /backend .
 
 # ---- Run stage ----
 FROM alpine:3.22
-# CA certificates let the program verify the database's TLS certificate;
-# Neon only accepts encrypted connections.
+# apk is Alpine's package installer. CA certificates are the list of trusted
+# certificate authorities, used to check that the database server is genuine.
+# They are only consulted when DATABASE_URL uses sslmode=verify-full; with
+# sslmode=require the connection is encrypted but the certificate is not checked.
 RUN apk add --no-cache ca-certificates
 COPY --from=build /backend /backend
 
