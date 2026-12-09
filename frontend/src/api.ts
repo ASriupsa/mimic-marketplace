@@ -1,0 +1,67 @@
+// Everything that talks to the Go backend lives here, so pages never build URLs
+// or parse responses themselves.
+//
+// The types mirror the JSON the backend sends (backend/store.go). TypeScript
+// checks our code against them but cannot check the server, so when a Go struct
+// changes, the matching type here must be changed by hand.
+
+export type FilterOption = {
+  slug: string
+  name: string
+}
+
+export type Filters = {
+  platforms: FilterOption[]
+  regions: FilterOption[]
+}
+
+export type ProductCard = {
+  slug: string
+  name: string
+  cover_url: string | null // null until cover images are added
+  from_price_cents: number
+  offer_count: number
+  platforms: string[] // platform slugs; names come from Filters
+}
+
+export type ProductsPage = {
+  items: ProductCard[]
+  total: number
+  page: number
+  page_size: number
+}
+
+// ApiError keeps the HTTP status next to the message, so a page can tell
+// "your filter is invalid" (400) from "the server is down" (5xx).
+export class ApiError extends Error {
+  status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+// getJSON fetches a backend URL and returns its parsed body.
+// fetch only rejects on network failure, not on 4xx/5xx, so the status is checked here.
+async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(url, { signal })
+  if (!res.ok) {
+    // The backend sends {"error": "..."}; fall back to the status text if the
+    // body is something else (for example an HTML error page from a proxy).
+    const body = await res.json().catch(() => null)
+    throw new ApiError(res.status, body?.error ?? `${res.status} ${res.statusText}`)
+  }
+  return (await res.json()) as T
+}
+
+export function fetchFilters(signal?: AbortSignal): Promise<Filters> {
+  return getJSON<Filters>('/api/filters', signal)
+}
+
+// fetchProducts passes the store's search params straight through: the page
+// keeps them in the URL using the same names the backend reads
+// (platform, region, min_price, max_price, q, sort, page).
+export function fetchProducts(params: URLSearchParams, signal?: AbortSignal): Promise<ProductsPage> {
+  return getJSON<ProductsPage>(`/api/products?${params}`, signal)
+}

@@ -4,6 +4,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://mimic-marketplace.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

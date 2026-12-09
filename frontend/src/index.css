@@ -1,31 +1,161 @@
-/* Placeholder styles. Eneba styling arrives in step 5. */
+/* Layout only. Eneba's colours, type and components arrive in step 5. */
 :root {
   font-family: system-ui, sans-serif;
   color: #fff;
   background: #1a1035;
 }
 
-main {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
-}
-
-dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.5rem 1.5rem;
-}
-
-dd {
+body {
   margin: 0;
-  font-weight: 600;
 }
 
-.ok {
-  color: #4ade80;
+a {
+  color: inherit;
+}
+
+.site-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #ffffff22;
+}
+
+.logo {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+main {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.5rem;
 }
 
 .error {
   color: #f87171;
+}
+
+/* Store: filter column on the left, results on the right. */
+.store {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Narrow screens: filters above the results. */
+@media (max-width: 48rem) {
+  .store {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.filter-group legend {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+/* Text inputs and the sort menu sit under their label text. */
+.filters form label,
+label.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.price-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.price-range input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.checkbox {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Results dim slightly while new ones load over the old (keepPreviousData). */
+.results[aria-busy='true'] .grid {
+  opacity: 0.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff10;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.tile-cover {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  object-fit: cover;
+}
+
+.tile-cover-empty {
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  font-weight: 700;
+  background: #ffffff18;
+}
+
+.tile-body {
+  padding: 0.75rem;
+}
+
+.tile-body p,
+.tile-name {
+  margin: 0 0 0.3rem;
+}
+
+.tile-name {
+  font-size: 1rem;
+}
+
+.tile-platforms,
+.tile-offers,
+.tile-from {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.tile-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.5rem;
 }

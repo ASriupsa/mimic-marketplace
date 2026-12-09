@@ -54,6 +54,8 @@ func main() {
 	mux := http.NewServeMux()
 	// The method in the pattern makes Go answer 405 Method Not Allowed for anything but GET.
 	mux.HandleFunc("GET /api/health", healthHandler(pool))
+	mux.HandleFunc("GET /api/filters", filtersHandler(pool))
+	mux.HandleFunc("GET /api/products", productsHandler(pool))
 
 	server := &http.Server{
 		Addr:    ":" + port,
@@ -128,6 +130,16 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 		// The status is already sent, so all we can do is log the failure.
 		log.Printf("writeJSON: %v", err)
 	}
+}
+
+type errorResponse struct {
+	Error string `json:"error"`
+}
+
+// writeError sends {"error": message}. For server faults, callers pass a generic
+// message and log the real error: database details are not for the public.
+func writeError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, errorResponse{Error: message})
 }
 
 // getenv returns the environment variable key, or fallback if it is unset or empty.
