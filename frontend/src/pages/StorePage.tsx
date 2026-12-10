@@ -7,8 +7,10 @@ import { ProductTile } from '../components/ProductTile'
 import { StoreFilters } from '../components/StoreFilters'
 import './StorePage.css'
 
-// The keys must match sortOrders in backend/store.go.
+// The keys must match sortOrders in backend/store.go. "relevance" is offered
+// only while there is a search; it is then the backend's default order.
 const sortLabels: Record<string, string> = {
+  relevance: 'Best match',
   newest: 'Newest',
   price_asc: 'Price: low to high',
   price_desc: 'Price: high to low',
@@ -80,7 +82,14 @@ export function StorePage() {
                 type="button"
                 className="store-chip"
                 aria-label={`Remove search “${query}”`}
-                onClick={() => change((p) => p.delete('q'))}
+                // sort=relevance means nothing without a search (the backend
+                // rejects it), so it goes with the search.
+                onClick={() =>
+                  change((p) => {
+                    p.delete('q')
+                    if (p.get('sort') === 'relevance') p.delete('sort')
+                  })
+                }
               >
                 Search: {query}
                 <span aria-hidden="true">×</span>
@@ -89,8 +98,13 @@ export function StorePage() {
 
             <label className="store-sort">
               Sort by
-              <select value={params.get('sort') ?? 'newest'} onChange={(e) => change((p) => p.set('sort', e.target.value))}>
-                {Object.entries(sortLabels).map(([value, label]) => (
+              <select
+                value={params.get('sort') ?? (query ? 'relevance' : 'newest')}
+                onChange={(e) => change((p) => p.set('sort', e.target.value))}
+              >
+                {Object.entries(sortLabels)
+                  .filter(([value]) => value !== 'relevance' || query !== '')
+                  .map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>

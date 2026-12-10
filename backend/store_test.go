@@ -3,6 +3,7 @@ package main
 import (
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -30,6 +31,11 @@ func TestParseStoreQuery(t *testing.T) {
 		{name: "price in euros with decimals", query: "max_price=19.99", wantErr: true},
 		{name: "price too large", query: "max_price=99999999999", wantErr: true},
 		{name: "min above max", query: "min_price=5000&max_price=1000", wantErr: true},
+		{name: "search defaults to relevance", query: "q=elden", wantSort: "relevance", wantPage: 1},
+		{name: "search with explicit sort", query: "q=elden&sort=price_asc", wantSort: "price_asc", wantPage: 1},
+		{name: "blank search is no search", query: "q=+++", wantSort: "newest", wantPage: 1},
+		{name: "relevance without a search", query: "sort=relevance", wantErr: true},
+		{name: "search too long", query: "q=" + strings.Repeat("a", maxSearchLength+1), wantErr: true},
 	}
 
 	for _, tc := range tests {

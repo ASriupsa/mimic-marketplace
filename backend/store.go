@@ -69,14 +69,33 @@ const maxPriceCents = 10_000_000
 // sortOrders maps each allowed ?sort= value to a fixed ORDER BY clause.
 // SQL placeholders ($1) can carry values but not column names or ASC/DESC, so
 // the client only picks a key and the SQL text comes from this map: user input
-// never becomes part of the SQL. p.id is the tie-breaker, so products with
+// never becomes part of the SQL. id is the tie-breaker, so products with
 // equal prices keep a stable order and never jump between pages.
+// The column names are those of the "relevant" step in productsSQL.
 var sortOrders = map[string]string{
-	"newest":     "p.release_date DESC, p.id",
-	"price_asc":  "from_price_cents ASC, p.id",
-	"price_desc": "from_price_cents DESC, p.id",
-	"name":       "p.name ASC, p.id",
+	"relevance":  "score DESC, starts_word DESC, name ASC, id",
+	"newest":     "release_date DESC, id",
+	"price_asc":  "from_price_cents ASC, id",
+	"price_desc": "from_price_cents DESC, id",
+	"name":       "name ASC, id",
 }
+
+// maxSearchLength caps ?q=. No game name comes close, and it bounds the work
+// one request can cause.
+const maxSearchLength = 100
+
+// Search tuning, chosen by trying typical typos and partial names against the
+// seed data (see 0002_search.sql). A product matches a search when its name
+// contains the search text, or when its pg_trgm word_similarity score (0 to 1)
+// is at least searchMinScore AND within searchMaxGap of the best score for that
+// search. The gap rule is what keeps "elden" from also returning "Elder
+// Scrolls" (0.67 against Elden Ring's 1.0), while "eldn rign" still finds
+// Elden Ring (0.38, the best score for that search). A single fixed threshold
+// cannot do both.
+const (
+	searchMinScore = 0.35
+	searchMaxGap   = 0.25
+)
 
 // storeQuery holds the store filters after validation.
 type storeQuery struct {
@@ -100,11 +119,24 @@ func parseStoreQuery(q url.Values) (storeQuery, error) {
 		Page:      1,
 	}
 
+	// len counts bytes, not letters; for a sanity limit on input that is fine.
+	if len(sq.Search) > maxSearchLength {
+		return storeQuery{}, fmt.Errorf("q must be at most %d characters", maxSearchLength)
+	}
+
+	// A search lists the best matches first unless another order is asked for.
 	if sq.Sort == "" {
-		sq.Sort = "newest"
+		if sq.Search != "" {
+			sq.Sort = "relevance"
+		} else {
+			sq.Sort = "newest"
+		}
 	}
 	if _, ok := sortOrders[sq.Sort]; !ok {
 		return storeQuery{}, fmt.Errorf("unknown sort %q", sq.Sort)
+	}
+	if sq.Sort == "relevance" && sq.Search == "" {
+		return storeQuery{}, fmt.Errorf("sort=relevance needs a search (q)")
 	}
 
 	var err error
@@ -192,18 +224,40 @@ WITH matching_offers AS (
       AND ($3::integer IS NULL OR o.price_cents >= $3)
       AND ($4::integer IS NULL OR o.price_cents <= $4)
       AND EXISTS (SELECT 1 FROM keys k WHERE k.offer_id = o.id AND k.status = 'available')
+),
+scored AS (
+    -- One row per product, with its search score from 0 to 1. Without a
+    -- search every product scores 1. A name that contains the search text also
+    -- scores 1; strpos is a plain substring test, so characters such as % or _
+    -- in the search are just characters (ILIKE would treat them as wildcards).
+    -- Otherwise word_similarity measures how well the search matches the
+    -- best-matching part of the name, which is what tolerates typos.
+    SELECT p.id, p.slug, p.name, p.cover_url, p.release_date,
+           min(m.price_cents)                                 AS from_price_cents,
+           count(*)                                           AS offer_count,
+           array_agg(DISTINCT m.platform ORDER BY m.platform) AS platforms,
+           CASE WHEN $5::text = '' OR strpos(lower(p.name), lower($5)) > 0 THEN 1
+                ELSE word_similarity($5, p.name)
+           END                                                AS score,
+           -- Tie-breaker for equal scores: a word of the name starts with the
+           -- search ("re" -> Red Dead before Assassin's Creed).
+           strpos(' ' || lower(p.name), ' ' || lower($5)) > 0 AS starts_word
+    FROM products p
+    JOIN matching_offers m ON m.product_id = p.id
+    GROUP BY p.id
+),
+relevant AS (
+    -- best is the highest score among the filtered products; the WHERE below
+    -- keeps only scores close to it (searchMinScore and searchMaxGap in Go).
+    SELECT *, max(score) OVER () AS best
+    FROM scored
 )
-SELECT p.slug, p.name, p.cover_url,
-       min(m.price_cents)                                 AS from_price_cents,
-       count(*)                                           AS offer_count,
-       array_agg(DISTINCT m.platform ORDER BY m.platform) AS platforms,
-       -- A window function runs after GROUP BY, so this counts the matching
+SELECT slug, name, cover_url, from_price_cents, offer_count, platforms,
+       -- A window function runs after WHERE, so this counts the matching
        -- products before LIMIT keeps one page: the total for the pager.
-       count(*) OVER ()                                   AS total
-FROM products p
-JOIN matching_offers m ON m.product_id = p.id
-WHERE $5::text = '' OR p.name ILIKE '%' || $5 || '%'
-GROUP BY p.id`
+       count(*) OVER () AS total
+FROM relevant
+WHERE score >= greatest($8::real, best - $9::real)`
 
 // listProducts returns one page of products and the total number that match.
 func listProducts(ctx context.Context, pool *pgxpool.Pool, sq storeQuery) ([]productCard, int, error) {
@@ -212,7 +266,8 @@ func listProducts(ctx context.Context, pool *pgxpool.Pool, sq storeQuery) ([]pro
 	offset := (sq.Page - 1) * pageSize
 
 	rows, err := pool.Query(ctx, query,
-		sq.Platforms, sq.Regions, sq.MinPrice, sq.MaxPrice, sq.Search, pageSize, offset)
+		sq.Platforms, sq.Regions, sq.MinPrice, sq.MaxPrice, sq.Search, pageSize, offset,
+		searchMinScore, searchMaxGap)
 	if err != nil {
 		return nil, 0, err
 	}
