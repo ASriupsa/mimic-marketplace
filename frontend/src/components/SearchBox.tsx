@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { fetchProducts } from '../api'
-import { coverHue } from '../cover'
 import { formatCents } from '../money'
 import { useDebouncedValue } from '../useDebouncedValue'
+import { Cover } from './Cover'
 import './SearchBox.css'
 
 const maxSuggestions = 6
@@ -147,10 +147,12 @@ export function SearchBox({ initialQuery }: Props) {
               onMouseEnter={() => setActive(i)}
               onClick={() => openProduct(item.slug)}
             >
-              <span
+              <Cover
+                slug={item.slug}
+                name={item.name}
+                coverUrl={item.cover_url}
+                showTitle={false}
                 className="search-option-cover"
-                style={{ '--hue': coverHue(item.slug) } as CSSProperties}
-                aria-hidden="true"
               />
               <span className="search-option-name">{item.name}</span>
               <span className="search-option-price">{formatCents(item.from_price_cents)}</span>

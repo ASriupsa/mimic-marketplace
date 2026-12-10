@@ -2,34 +2,15 @@ package main
 
 import (
 	"context"
-	"os"
 	"slices"
 	"testing"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // TestSearch runs real searches through productsSQL against the seeded
 // database, because search quality depends on PostgreSQL's pg_trgm scoring and
-// cannot be checked without it. The expected results assume the seed data
-// (backend/internal/database/seed.sql).
-//
-// It runs only when TEST_DATABASE_URL is set, so `go test ./...` still passes
-// on a machine without a database. Locally, in PowerShell:
-//
-//	$env:TEST_DATABASE_URL = "postgres://eneba:eneba@localhost:5432/eneba?sslmode=disable"
-//	go test ./...
+// cannot be checked without it. It needs TEST_DATABASE_URL (see testPool).
 func TestSearch(t *testing.T) {
-	dbURL := os.Getenv("TEST_DATABASE_URL")
-	if dbURL == "" {
-		t.Skip("TEST_DATABASE_URL is not set; skipping the database search test")
-	}
-	pool, err := pgxpool.New(context.Background(), dbURL)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	// t.Cleanup runs when the test (and all its t.Run cases) has finished.
-	t.Cleanup(pool.Close)
+	pool := testPool(t)
 
 	tests := []struct {
 		search string

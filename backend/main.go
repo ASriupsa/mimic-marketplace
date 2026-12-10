@@ -56,6 +56,7 @@ func main() {
 	mux.HandleFunc("GET /api/health", healthHandler(pool))
 	mux.HandleFunc("GET /api/filters", filtersHandler(pool))
 	mux.HandleFunc("GET /api/products", productsHandler(pool))
+	mux.HandleFunc("GET /api/products/{slug}", productHandler(pool))
 
 	server := &http.Server{
 		Addr:    ":" + port,

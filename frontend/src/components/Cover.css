@@ -1,0 +1,35 @@
+.cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4; /* portrait, like box art */
+  object-fit: cover;
+}
+
+/*
+  Generated cover: a diagonal gradient between two neighbouring hues, with a
+  soft light patch in the top corner. hsl() takes hue, saturation, lightness;
+  --hue is set per cover from the game's slug (see cover.ts).
+*/
+.cover-generated {
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-3);
+  background:
+    radial-gradient(circle at 85% 10%, rgb(255 255 255 / 30%), transparent 45%),
+    linear-gradient(160deg, hsl(var(--hue) 75% 55%), hsl(calc(var(--hue) + 50) 70% 28%));
+  overflow: hidden;
+}
+
+/* The place using the cover can set --cover-title-size (the product page uses a larger one). */
+.cover-title {
+  /* Show at most four lines; longer names end with "…". */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-size: var(--cover-title-size, 1.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+}

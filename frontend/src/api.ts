@@ -33,6 +33,32 @@ export type ProductsPage = {
   page_size: number
 }
 
+// One seller's offer on the product page (productOffer in backend/product.go).
+export type ProductOffer = {
+  id: number
+  price_cents: number
+  stock: number // available keys
+  seller_slug: string
+  seller_name: string
+  seller_rating: number
+  platform_slug: string
+  platform_name: string
+  region_slug: string
+  region_name: string
+}
+
+// productDetail in backend/product.go.
+export type ProductDetail = {
+  slug: string
+  name: string
+  description: string
+  developer: string
+  publisher: string
+  release_date: string // "2022-02-25"
+  cover_url: string | null
+  offers: ProductOffer[] // only offers with stock, cheapest first
+}
+
 // ApiError keeps the HTTP status next to the message, so a page can tell
 // "your filter is invalid" (400) from "the server is down" (5xx).
 export class ApiError extends Error {
@@ -77,4 +103,9 @@ export function useFilters() {
 // (platform, region, min_price, max_price, q, sort, page).
 export function fetchProducts(params: URLSearchParams, signal?: AbortSignal): Promise<ProductsPage> {
   return getJSON<ProductsPage>(`/api/products?${params}`, signal)
+}
+
+// encodeURIComponent keeps the slug a single path segment whatever it contains.
+export function fetchProduct(slug: string, signal?: AbortSignal): Promise<ProductDetail> {
+  return getJSON<ProductDetail>(`/api/products/${encodeURIComponent(slug)}`, signal)
 }

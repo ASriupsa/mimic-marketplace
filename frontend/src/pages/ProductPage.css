@@ -1,0 +1,232 @@
+.product-message {
+  margin: var(--space-6) 0;
+}
+
+.product-breadcrumb {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.product-breadcrumb a {
+  text-decoration: none;
+}
+
+.product-breadcrumb a:hover {
+  color: var(--color-accent);
+}
+
+/* Cover | name and facts | price box, as on Eneba. */
+.product-top {
+  display: grid;
+  grid-template-columns: 14rem 1fr 18rem;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.product-cover {
+  --cover-title-size: 1.8rem;
+}
+
+.product-name {
+  margin-bottom: var(--space-4);
+  font-size: 1.875rem;
+  font-weight: 800;
+}
+
+/* A two-column list: label on the left, value on the right. */
+.product-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.product-facts dt {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.product-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.product-buy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--color-surface);
+}
+
+.product-buy p {
+  margin: 0;
+}
+
+.product-buy-label {
+  font-weight: 800;
+}
+
+.product-buy-price {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.product-buy-muted {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.product-buy-compare {
+  margin-top: var(--space-3);
+}
+
+.rating {
+  color: var(--color-accent);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.product-section {
+  margin-top: var(--space-6);
+}
+
+.product-section h2 {
+  margin-bottom: var(--space-4);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.product-description {
+  max-width: 50rem;
+  margin: 0;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  line-height: 1.7;
+}
+
+/* ---- Platform / region chips ---- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.chips-label {
+  min-width: 5rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--color-text);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* ---- Offer rows ---- */
+
+.offers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offer {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-card);
+}
+
+.offer-seller {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.offer-badge {
+  padding: 0 var(--space-2);
+  background: var(--color-positive);
+  color: var(--color-accent-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.offer-edition,
+.offer-stock {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.offer-stock-low {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.offer-price {
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* Tablets: the price box moves under the cover and facts. */
+@media (max-width: 64rem) {
+  .product-top {
+    grid-template-columns: 12rem 1fr;
+  }
+
+  .product-buy {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Phones: one column; each offer stacks seller and price over the details. */
+@media (max-width: 40rem) {
+  .product-top {
+    grid-template-columns: 1fr;
+  }
+
+  .product-cover {
+    max-width: 12rem;
+  }
+
+  .offer {
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .offer-price {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

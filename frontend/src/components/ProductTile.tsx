@@ -1,8 +1,7 @@
-import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import type { ProductCard } from '../api'
-import { coverHue } from '../cover'
 import { formatCents } from '../money'
+import { Cover } from './Cover'
 import './ProductTile.css'
 
 type Props = {
@@ -19,18 +18,7 @@ export function ProductTile({ product, platformNames }: Props) {
 
   return (
     <Link to={`/product/${product.slug}`} className="tile">
-      {product.cover_url ? (
-        <img className="tile-cover" src={product.cover_url} alt="" />
-      ) : (
-        // --hue is read by ProductTile.css to colour the gradient. TypeScript's
-        // CSSProperties type does not list custom properties, hence the cast.
-        <div className="tile-cover tile-cover-generated" style={{ '--hue': coverHue(product.slug) } as CSSProperties}>
-          {/* Decorative: the real name is in the heading below. */}
-          <span className="tile-cover-title" aria-hidden="true">
-            {product.name}
-          </span>
-        </div>
-      )}
+      <Cover slug={product.slug} name={product.name} coverUrl={product.cover_url} />
       <p className="tile-platforms">{platforms}</p>
       <div className="tile-body">
         <h2 className="tile-name">{product.name}</h2>

@@ -83,12 +83,12 @@
   background: var(--color-surface);
 }
 
-/* A small version of the generated cover (cover.ts). */
-.search-option-cover {
+/* A small version of the cover (Cover.tsx); its 3:4 shape sets the height.
+   Two classes, so these rules beat Cover.css whichever file loads first. */
+.search-option .search-option-cover {
   flex-shrink: 0;
   width: 2rem;
-  height: 2.6rem;
-  background: linear-gradient(160deg, hsl(var(--hue) 75% 55%), hsl(calc(var(--hue) + 50) 70% 28%));
+  padding: 0;
 }
 
 .search-option-name {
