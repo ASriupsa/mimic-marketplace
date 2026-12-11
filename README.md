@@ -5,6 +5,7 @@ A game-key marketplace in the style of [eneba.com](https://www.eneba.com), built
 - **Live app:** https://mimic-marketplace-topaz.vercel.app
 - **API (behind the app):** https://mimic-marketplace.onrender.com/api/health
 - **Repository:** https://github.com/ASriupsa/mimic-marketplace
+- **AI chat history:** [CHAT_HISTORY.md](CHAT_HISTORY.md)
 
 > The backend runs on Render's free tier, which sleeps after 15 minutes without traffic. The first request after that can take up to a minute while it wakes; after that the app is fast.
 
@@ -200,4 +201,6 @@ CLAUDE.md                    working notes and the step-by-step plan
 
 ## How it was built
 
-The project was built in ten reviewed steps (see the commit history), with an AI assistant (Claude Code) writing code in small pieces, each explained and then checked with questions before it was committed. `CLAUDE.md` holds the plan and the decisions made along the way. The full chat history is included as a deliverable.
+The project was built in ten reviewed steps (see the commit history), with an AI assistant (Claude Code) writing code in small pieces, each explained and then checked with questions before it was committed. `CLAUDE.md` holds the plan and the decisions made along the way.
+
+The full AI chat history is in [CHAT_HISTORY.md](CHAT_HISTORY.md), in two parts: the planning and study session, where the code was questioned and explained step by step, and the build session that wrote it.
