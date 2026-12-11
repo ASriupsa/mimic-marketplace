@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"errors"
+	"log"
 	"net"
 	"net/http"
 	"time"
@@ -54,7 +55,7 @@ func startSession(ctx context.Context, pool *pgxpool.Pool, w http.ResponseWriter
 	if err != nil {
 		return err
 	}
-	http.SetCookie(w, sessionCookie(r, token, expires))
+	http.SetCookie(w, appCookie(r, sessionCookieName, token, expires))
 	return nil
 }
 
@@ -67,20 +68,21 @@ func endSession(ctx context.Context, pool *pgxpool.Pool, w http.ResponseWriter, 
 		}
 	}
 	// An expiry in the past makes the browser delete the cookie at once.
-	http.SetCookie(w, sessionCookie(r, "", time.Unix(0, 0)))
+	http.SetCookie(w, appCookie(r, sessionCookieName, "", time.Unix(0, 0)))
 	return nil
 }
 
-// sessionCookie builds the cookie. Each setting closes a specific hole:
+// appCookie builds our cookies (the session, and the anonymous cart in cart.go).
+// Each setting closes a specific hole:
 //   - HttpOnly: page JavaScript cannot read it, so an injected script cannot steal it.
 //   - Secure: only sent over HTTPS. Left off on localhost, where development runs on
 //     plain http (some browsers would otherwise refuse to store it).
 //   - SameSite=Lax: the browser does not send it with POSTs that another website
 //     starts, which blocks cross-site request forgery against our API.
 //   - Path=/: sent with every request to this site, not just the URL that set it.
-func sessionCookie(r *http.Request, value string, expires time.Time) *http.Cookie {
+func appCookie(r *http.Request, name, value string, expires time.Time) *http.Cookie {
 	return &http.Cookie{
-		Name:     sessionCookieName,
+		Name:     name,
 		Value:    value,
 		Path:     "/",
 		Expires:  expires,
@@ -98,6 +100,22 @@ func isLocalhost(r *http.Request) bool {
 		host = r.Host // no port in the header
 	}
 	return host == "localhost" || host == "127.0.0.1"
+}
+
+// requireUser is currentUser for endpoints that need a signed-in user: when
+// there is none it writes the error response itself, and ok is false.
+func requireUser(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool) (u user, ok bool) {
+	u, err := currentUser(r.Context(), pool, r)
+	if errors.Is(err, errNotSignedIn) {
+		writeError(w, http.StatusUnauthorized, "sign in first")
+		return user{}, false
+	}
+	if err != nil {
+		log.Printf("current user: %v", err)
+		writeError(w, http.StatusInternalServerError, "could not check sign-in")
+		return user{}, false
+	}
+	return u, true
 }
 
 // currentUser returns the user signed in on this request's browser, or

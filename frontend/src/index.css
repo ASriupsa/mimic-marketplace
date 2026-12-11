@@ -145,6 +145,12 @@ select {
   color: var(--color-error);
 }
 
+/* The backend's messages start lower-case (Go's convention for errors),
+   and are often shown as they are. (Works on block elements such as <p>.) */
+.error::first-letter {
+  text-transform: uppercase;
+}
+
 /* A simple centred page for messages (not found, placeholders). */
 .message-page {
   display: flex;
@@ -153,4 +159,15 @@ select {
   align-items: flex-start;
   max-width: 40rem;
   margin: var(--space-6) auto;
+}
+
+/* Text for screen readers only, e.g. which game a "Remove" button removes.
+   Not display:none, which would hide it from screen readers too. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

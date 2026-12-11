@@ -1,6 +1,6 @@
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ApiError, fetchProduct, type ProductOffer } from '../api'
+import { ApiError, fetchProduct, useCart, useSetCartQuantity, type ProductOffer } from '../api'
 import { Cover } from '../components/Cover'
 import { formatCents } from '../money'
 import './ProductPage.css'
@@ -17,6 +17,12 @@ export function ProductPage() {
     queryKey: ['product', slug],
     queryFn: ({ signal }) => fetchProduct(slug, signal),
   })
+  const cart = useCart()
+  const setQuantity = useSetCartQuantity()
+  const navigate = useNavigate()
+
+  // Hooks must run in the same order on every render, so all of them are
+  // above the early returns below.
 
   if (product.isPending) {
     return <p className="product-message">Loading…</p>
@@ -59,6 +65,31 @@ export function ProductPage() {
     setParams(next, { replace: true })
   }
 
+  // How many of an offer are already in the cart, and how many more may be added.
+  function inCart(offerId: number): number {
+    return cart.data?.items.find((item) => item.offer_id === offerId)?.quantity ?? 0
+  }
+  function canAdd(o: ProductOffer): boolean {
+    return inCart(o.id) < Math.min(o.stock, 10)
+  }
+
+  // The cart endpoint sets a quantity, so "add one" sends what is there plus one.
+  function addToCart(o: ProductOffer, goToCart = false) {
+    setQuantity.mutate(
+      { offerId: o.id, quantity: inCart(o.id) + 1 },
+      { onSuccess: () => goToCart && navigate('/cart') },
+    )
+  }
+
+  // Buy now: add the best offer (unless it is already in the cart), then show the cart.
+  function buyNow(o: ProductOffer) {
+    if (inCart(o.id) > 0) {
+      navigate('/cart')
+    } else {
+      addToCart(o, true)
+    }
+  }
+
   return (
     <article className="product">
       {/* React 19 moves a <title> rendered anywhere into the page's <head>. */}
@@ -96,7 +127,15 @@ export function ProductPage() {
               <p className="product-buy-muted">
                 {best.platform_name} · {best.region_name}
               </p>
-              <a href="#offers" className="button product-buy-compare">
+              <button
+                type="button"
+                className="button button-primary product-buy-now"
+                disabled={setQuantity.isPending}
+                onClick={() => buyNow(best)}
+              >
+                Buy now
+              </button>
+              <a href="#offers" className="button">
                 Compare {matching.length} {matching.length === 1 ? 'offer' : 'offers'} from {sellerCount}{' '}
                 {sellerCount === 1 ? 'seller' : 'sellers'}
               </a>
@@ -130,6 +169,13 @@ export function ProductPage() {
             onChoose={(v) => choose('region', v)}
           />
 
+          {/* role="alert": announced by screen readers when it appears. */}
+          {setQuantity.isError && (
+            <p className="error" role="alert">
+              Could not add to cart: {setQuantity.error.message}
+            </p>
+          )}
+
           {matching.length === 0 ? (
             <p className="product-buy-muted">No offers match. Try another platform or region.</p>
           ) : (
@@ -147,6 +193,15 @@ export function ProductPage() {
                     {o.stock <= 3 ? `Only ${o.stock} left` : 'In stock'}
                   </div>
                   <div className="offer-price">{formatCents(o.price_cents)}</div>
+                  <button
+                    type="button"
+                    className="button button-primary offer-add"
+                    disabled={!canAdd(o) || setQuantity.isPending}
+                    onClick={() => addToCart(o)}
+                    aria-label={`Add to cart: ${o.seller_name}, ${o.platform_name}, ${o.region_name}`}
+                  >
+                    {inCart(o.id) > 0 ? `In cart (${inCart(o.id)}) +1` : 'Add to cart'}
+                  </button>
                 </li>
               ))}
             </ul>

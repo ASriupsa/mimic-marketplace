@@ -7,13 +7,12 @@ import (
 	"testing"
 )
 
-// getProductJSON sends a GET through a mux with the product route, the same
-// pattern main.go registers, so {slug} is filled in exactly as in the real
-// server. It decodes the body into `into` and returns the status code.
+// getProductJSON sends a GET through the server's own routes (newMux), so
+// {slug} is filled in exactly as in the real server. It decodes the body into
+// `into` and returns the status code.
 func getProductJSON(t *testing.T, path string, into any) int {
 	t.Helper()
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /api/products/{slug}", productHandler(testPool(t)))
+	mux := newMux(testPool(t), simulatedPayments{})
 
 	rec := httptest.NewRecorder() // records the status and body the handler writes
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))

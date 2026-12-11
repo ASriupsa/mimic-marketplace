@@ -1,0 +1,112 @@
+.order {
+  max-width: 50rem;
+}
+
+.order-breadcrumb {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.order-breadcrumb a {
+  text-decoration: none;
+}
+
+.order-breadcrumb a:hover {
+  color: var(--color-accent);
+}
+
+.order h1 {
+  margin-bottom: var(--space-2);
+  font-size: 1.875rem;
+  font-weight: 800;
+}
+
+.order-meta {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+/* Status colours, also used in the order history on the account page. */
+.order-status {
+  font-weight: 800;
+}
+
+.order-status-paid {
+  color: var(--color-positive);
+}
+
+.order-status-pending {
+  color: var(--color-accent);
+}
+
+.order-status-failed,
+.order-status-expired {
+  color: var(--color-error);
+}
+
+.order-message {
+  margin: 0 0 var(--space-5);
+}
+
+.order-message a {
+  color: var(--color-accent);
+  font-weight: 800;
+}
+
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-card);
+}
+
+.order-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.order-item-name {
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.order-item-name:hover {
+  color: var(--color-accent);
+}
+
+.order-muted {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.order-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* The key in a fixed-width font: every character the same width, so codes
+   line up and look like codes. */
+.order-key-code {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-deep);
+  border: 1px dashed var(--color-accent);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.125rem;
+  letter-spacing: 0.05em;
+}

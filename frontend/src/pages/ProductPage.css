@@ -82,7 +82,7 @@
   font-size: 0.875rem;
 }
 
-.product-buy-compare {
+.product-buy-now {
   margin-top: var(--space-3);
 }
 
@@ -159,7 +159,7 @@
 
 .offer {
   display: grid;
-  grid-template-columns: 2fr 2fr 1fr auto;
+  grid-template-columns: 2fr 2fr 1fr auto 9rem; /* the last column is the button */
   gap: var(--space-4);
   align-items: center;
   padding: var(--space-3) var(--space-5);
@@ -228,5 +228,9 @@
   .offer-price {
     grid-row: 1;
     grid-column: 2;
+  }
+
+  .offer-add {
+    grid-column: 1 / -1; /* a full-width row of its own */
   }
 }

@@ -34,33 +34,28 @@ func TestNormalizeEmail(t *testing.T) {
 	}
 }
 
-// authClient is a test browser: it talks to a real HTTP server running the
-// auth routes and keeps cookies between requests, as a browser would.
-type authClient struct {
+// testClient is a test browser: it talks to a real HTTP server running the
+// API (newMux) and keeps cookies between requests, as a browser would.
+// cart_test.go uses it too.
+type testClient struct {
 	t    *testing.T
 	pool *pgxpool.Pool // the same database the handlers use
 	url  string
 	http *http.Client
 }
 
-func newAuthClient(t *testing.T) *authClient {
+func newTestClient(t *testing.T) *testClient {
 	pool := testPool(t)
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/auth/signup", signUpHandler(pool))
-	mux.HandleFunc("POST /api/auth/signin", signInHandler(pool))
-	mux.HandleFunc("POST /api/auth/signout", signOutHandler(pool))
-	mux.HandleFunc("GET /api/auth/me", meHandler(pool))
-
 	// httptest.NewServer listens on 127.0.0.1, so isLocalhost is true and the
 	// cookie is not marked Secure: the jar would not send it over plain http otherwise.
-	server := httptest.NewServer(mux)
+	server := httptest.NewServer(newMux(pool, simulatedPayments{}))
 	t.Cleanup(server.Close)
 	jar, _ := cookiejar.New(nil)
-	return &authClient{t: t, pool: pool, url: server.URL, http: &http.Client{Jar: jar}}
+	return &testClient{t: t, pool: pool, url: server.URL, http: &http.Client{Jar: jar}}
 }
 
 // post sends a JSON body and returns the response; the caller closes it.
-func (c *authClient) post(path, body string) *http.Response {
+func (c *testClient) post(path, body string) *http.Response {
 	c.t.Helper()
 	res, err := c.http.Post(c.url+path, "application/json", strings.NewReader(body))
 	if err != nil {
@@ -70,7 +65,7 @@ func (c *authClient) post(path, body string) *http.Response {
 }
 
 // me returns the signed-in email, or "" when GET /api/auth/me says nobody.
-func (c *authClient) me() string {
+func (c *testClient) me() string {
 	c.t.Helper()
 	res, err := c.http.Get(c.url + "/api/auth/me")
 	if err != nil {
@@ -99,7 +94,7 @@ func expectStatus(t *testing.T, what string, res *http.Response, want int) {
 // TestAuthFlow walks through what a visitor does: sign up, sign out, fail to
 // sign in, sign in. Needs TEST_DATABASE_URL (see testPool).
 func TestAuthFlow(t *testing.T) {
-	c := newAuthClient(t)
+	c := newTestClient(t)
 	// A new address each run, deleted afterwards (sessions go with it, by CASCADE).
 	email := fmt.Sprintf("test-%d@example.com", time.Now().UnixNano())
 	t.Cleanup(func() {
@@ -144,7 +139,7 @@ func TestAuthFlow(t *testing.T) {
 }
 
 func TestSignUpRejectsBadInput(t *testing.T) {
-	c := newAuthClient(t)
+	c := newTestClient(t)
 	cases := []struct{ name, contentType, body string }{
 		{"bad email", "application/json", `{"email": "nope", "password": "long enough"}`},
 		{"short password", "application/json", `{"email": "short@example.com", "password": "short"}`},

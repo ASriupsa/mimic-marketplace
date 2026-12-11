@@ -51,20 +51,9 @@ func main() {
 	// (A `defer pool.Close()` here would never run, because log.Fatal exits
 	// the program without running deferred calls.)
 
-	mux := http.NewServeMux()
-	// The method in each pattern makes Go answer 405 Method Not Allowed for any other method.
-	mux.HandleFunc("GET /api/health", healthHandler(pool))
-	mux.HandleFunc("GET /api/filters", filtersHandler(pool))
-	mux.HandleFunc("GET /api/products", productsHandler(pool))
-	mux.HandleFunc("GET /api/products/{slug}", productHandler(pool))
-	mux.HandleFunc("POST /api/auth/signup", signUpHandler(pool))
-	mux.HandleFunc("POST /api/auth/signin", signInHandler(pool))
-	mux.HandleFunc("POST /api/auth/signout", signOutHandler(pool))
-	mux.HandleFunc("GET /api/auth/me", meHandler(pool))
-
 	server := &http.Server{
 		Addr:    ":" + port,
-		Handler: mux,
+		Handler: newMux(pool, simulatedPayments{}),
 		// Without this, a client that opens a connection and never finishes
 		// sending headers would hold it open forever.
 		ReadHeaderTimeout: 5 * time.Second,
@@ -76,6 +65,28 @@ func main() {
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// newMux maps every API route to its handler. It is a function of its own so
+// the tests serve exactly the same routes as the real server.
+// payments is the only place the payment provider is chosen (see payment.go).
+func newMux(pool *pgxpool.Pool, payments paymentProvider) *http.ServeMux {
+	mux := http.NewServeMux()
+	// The method in each pattern makes Go answer 405 Method Not Allowed for any other method.
+	mux.HandleFunc("GET /api/health", healthHandler(pool))
+	mux.HandleFunc("GET /api/filters", filtersHandler(pool))
+	mux.HandleFunc("GET /api/products", productsHandler(pool))
+	mux.HandleFunc("GET /api/products/{slug}", productHandler(pool))
+	mux.HandleFunc("POST /api/auth/signup", signUpHandler(pool))
+	mux.HandleFunc("POST /api/auth/signin", signInHandler(pool))
+	mux.HandleFunc("POST /api/auth/signout", signOutHandler(pool))
+	mux.HandleFunc("GET /api/auth/me", meHandler(pool))
+	mux.HandleFunc("GET /api/cart", cartHandler(pool))
+	mux.HandleFunc("PUT /api/cart/items/{offerID}", setCartItemHandler(pool))
+	mux.HandleFunc("POST /api/checkout", checkoutHandler(pool, payments))
+	mux.HandleFunc("GET /api/orders", ordersHandler(pool))
+	mux.HandleFunc("GET /api/orders/{id}", orderHandler(pool))
+	return mux
 }
 
 // setUpDatabase brings the schema up to date and, if seed is true, loads demo data.

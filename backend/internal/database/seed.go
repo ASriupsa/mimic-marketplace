@@ -29,7 +29,7 @@ func Seed(ctx context.Context, pool *pgxpool.Pool) error {
 
 	// One transaction: if any statement fails, nothing from the seed remains.
 	// It is also required by the temporary table, which is dropped on commit.
-	return withTx(ctx, pool, func(tx pgx.Tx) error {
+	return WithTx(ctx, pool, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, seedSQL)
 		return err
 	})

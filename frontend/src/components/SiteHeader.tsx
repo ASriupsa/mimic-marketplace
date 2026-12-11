@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'react-router'
-import { useCurrentUser, useFilters } from '../api'
+import { useCart, useCurrentUser, useFilters } from '../api'
 import { SearchBox } from './SearchBox'
 import './SiteHeader.css'
 
-// SiteHeader is shown on every page: logo, search box, account links, and a
-// menu row of platforms. The cart link joins it in step 9.
+// SiteHeader is shown on every page: logo, search box, cart and account links, and a
+// menu row of platforms.
 export function SiteHeader() {
   const location = useLocation()
   const filters = useFilters()
@@ -27,7 +27,10 @@ export function SiteHeader() {
             React creates a fresh SearchBox whose text starts from the URL. */}
         <SearchBox key={currentQuery} initialQuery={currentQuery} />
 
-        <AccountLinks />
+        <div className="header-actions">
+          <CartLink />
+          <AccountLinks />
+        </div>
       </div>
 
       <nav className="header-menu" aria-label="Platforms">
@@ -72,6 +75,23 @@ function AccountLinks() {
       <span aria-hidden="true">|</span>
       <Link to={`/signup${query}`}>Create account</Link>
     </div>
+  )
+}
+
+// CartLink: a cart icon with the number of keys in the cart. The count comes
+// from the same cached cart as the cart page, so adding an item updates it.
+function CartLink() {
+  const cart = useCart()
+  const count = cart.data?.count ?? 0
+  return (
+    <Link to="/cart" className="header-cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+      <svg className="header-account-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 4h2l2.4 11h11.2L21 8H6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="9" cy="19.5" r="1.5" fill="currentColor" />
+        <circle cx="17" cy="19.5" r="1.5" fill="currentColor" />
+      </svg>
+      {count > 0 && <span className="header-cart-count">{count}</span>}
+    </Link>
   )
 }
 

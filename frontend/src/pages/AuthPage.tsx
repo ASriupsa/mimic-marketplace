@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { meQueryKey, signIn, signUp, useCurrentUser, type Credentials } from '../api'
+import { cartQueryKey, meQueryKey, signIn, signUp, useCurrentUser, type Credentials } from '../api'
 import { safeNext } from '../signInRedirect'
 import './AuthPage.css'
 
@@ -25,6 +25,9 @@ export function AuthPage({ mode }: Props) {
       // Put the user straight into the "who is signed in" cache, so the header
       // and private pages update at once without asking the server again.
       queryClient.setQueryData(meQueryKey, user)
+      // The server has just merged this browser's anonymous cart into the
+      // user's cart; marking the cached cart stale makes it load again.
+      queryClient.invalidateQueries({ queryKey: cartQueryKey })
       // replace: Back after signing in should not return to the sign-in form.
       navigate(next, { replace: true })
     },

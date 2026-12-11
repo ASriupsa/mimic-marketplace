@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 // Everything that talks to the Go backend lives here, so pages never build URLs
 // or parse responses themselves.
@@ -93,14 +93,19 @@ function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
   return request<T>(url, { signal })
 }
 
-// postJSON sends body as JSON. The Content-Type header is required: the
+// sendJSON sends body as JSON. The Content-Type header is required: the
 // backend refuses other types as a guard against cross-site requests.
-function postJSON<T>(url: string, body: unknown = {}): Promise<T> {
+function sendJSON<T>(method: 'POST' | 'PUT', url: string, body: unknown = {}, headers: Record<string, string> = {}): Promise<T> {
   return request<T>(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method,
+    // ...headers copies the extra headers into this object.
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   })
+}
+
+function postJSON<T>(url: string, body: unknown = {}): Promise<T> {
+  return sendJSON<T>('POST', url, body)
 }
 
 export function fetchFilters(signal?: AbortSignal): Promise<Filters> {
@@ -168,5 +173,98 @@ export function useCurrentUser() {
     queryKey: meQueryKey,
     queryFn: async ({ signal }) => (await getJSON<MeResponse>('/api/auth/me', signal)).user,
     staleTime: Infinity,
+  })
+}
+
+// ---- Cart (backend/cart.go) ----
+
+export type CartItem = {
+  offer_id: number
+  quantity: number
+  price_cents: number // the offer's current price
+  stock: number // 0 if it sold out after being added
+  product_slug: string
+  product_name: string
+  seller_name: string
+  platform_name: string
+  region_name: string
+}
+
+export type Cart = {
+  items: CartItem[]
+  total_cents: number
+  count: number // number of keys
+}
+
+export const cartQueryKey = ['cart']
+
+// useCart is shared by the header badge, the cart page and checkout.
+// Changes come back from setCartQuantity as the whole new cart, which is put
+// straight into this cache (see useSetCartQuantity), so no refetch is needed.
+export function useCart() {
+  return useQuery({
+    queryKey: cartQueryKey,
+    queryFn: ({ signal }) => getJSON<Cart>('/api/cart', signal),
+  })
+}
+
+// setCartQuantity sets (not adds to) an offer's quantity; 0 removes it.
+export function setCartQuantity(offerId: number, quantity: number): Promise<Cart> {
+  return sendJSON<Cart>('PUT', `/api/cart/items/${offerId}`, { quantity })
+}
+
+// ---- Checkout and orders (backend/checkout.go, backend/orders.go) ----
+
+export type OrderStatus = 'pending' | 'paid' | 'failed' | 'expired'
+
+export type OrderItem = {
+  product_slug: string
+  product_name: string
+  platform_name: string
+  region_name: string
+  seller_name: string
+  price_cents: number
+  key_code: string | null // only for paid orders
+}
+
+export type Order = {
+  id: number
+  status: OrderStatus
+  total_cents: number
+  created_at: string // ISO 8601 time, e.g. "2026-12-11T14:03:00Z"
+  items: OrderItem[]
+}
+
+export type PaymentMethod = 'test_card' | 'test_declined'
+
+// checkout pays for the whole cart. idempotencyKey identifies this payment
+// attempt: sending the same one again returns the same order instead of
+// paying twice.
+export function checkout(paymentMethod: PaymentMethod, idempotencyKey: string): Promise<Order> {
+  return sendJSON<Order>('POST', '/api/checkout', { payment_method: paymentMethod }, { 'Idempotency-Key': idempotencyKey })
+}
+
+export const ordersQueryKey = ['orders']
+
+export function useOrders() {
+  return useQuery({
+    queryKey: ordersQueryKey,
+    queryFn: ({ signal }) => getJSON<Order[]>('/api/orders', signal),
+  })
+}
+
+// The order page builds its own query around this (it refetches while pending).
+export function getOrder(id: string, signal?: AbortSignal): Promise<Order> {
+  return getJSON<Order>(`/api/orders/${encodeURIComponent(id)}`, signal)
+}
+
+// useSetCartQuantity changes one cart line. The server answers with the whole
+// new cart, which replaces the cached one: the header badge, the cart page and
+// the product page all update at once, with no second request.
+export function useSetCartQuantity() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ offerId, quantity }: { offerId: number; quantity: number }) => setCartQuantity(offerId, quantity),
+    onSuccess: (cart) => queryClient.setQueryData(cartQueryKey, cart),
   })
 }

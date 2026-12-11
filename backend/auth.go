@@ -95,7 +95,17 @@ func signUpHandler(pool *pgxpool.Pool) http.HandlerFunc {
 			writeError(w, http.StatusInternalServerError, "account created, but signing in failed; please sign in")
 			return
 		}
+		mergeCartAfterSignIn(r, pool, w, u.ID)
 		writeJSON(w, http.StatusCreated, u)
+	}
+}
+
+// mergeCartAfterSignIn moves what this browser put in its cart while signed out
+// into the user's cart (see mergeAnonymousCart in cart.go). A failure is only
+// logged: the sign-in itself worked, and a cart is no reason to refuse it.
+func mergeCartAfterSignIn(r *http.Request, pool *pgxpool.Pool, w http.ResponseWriter, userID int64) {
+	if err := mergeAnonymousCart(r.Context(), pool, w, r, userID); err != nil {
+		log.Printf("merge cart for user %d: %v", userID, err)
 	}
 }
 
@@ -134,12 +144,12 @@ func signInHandler(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 
-		// Step 9 merges the browser's anonymous cart into the user's cart here.
 		if err := startSession(r.Context(), pool, w, r, u.ID); err != nil {
 			log.Printf("sign-in: session: %v", err)
 			writeError(w, http.StatusInternalServerError, "could not sign in")
 			return
 		}
+		mergeCartAfterSignIn(r, pool, w, u.ID)
 		writeJSON(w, http.StatusOK, u)
 	}
 }

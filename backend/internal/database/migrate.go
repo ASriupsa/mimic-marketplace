@@ -60,7 +60,7 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 			return fmt.Errorf("read migration %s: %w", version, err)
 		}
 
-		err = withTx(ctx, pool, func(tx pgx.Tx) error {
+		err = WithTx(ctx, pool, func(tx pgx.Tx) error {
 			// Exec without arguments sends the text as-is, which lets one call
 			// run a whole file of statements.
 			if _, err := tx.Exec(ctx, string(sql)); err != nil {
@@ -77,9 +77,9 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return nil
 }
 
-// withTx runs fn inside a transaction: committed if fn returns nil, rolled back
-// if it returns an error. Checkout will reuse this in step 9.
-func withTx(ctx context.Context, pool *pgxpool.Pool, fn func(tx pgx.Tx) error) error {
+// WithTx runs fn inside a transaction: committed if fn returns nil, rolled back
+// if it returns an error. Exported (capital W) because checkout uses it too.
+func WithTx(ctx context.Context, pool *pgxpool.Pool, fn func(tx pgx.Tx) error) error {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return err

@@ -36,11 +36,6 @@
   font-weight: 600;
 }
 
-/* The backend's messages start lower-case (Go's convention for errors). */
-.auth-error::first-letter {
-  text-transform: uppercase;
-}
-
 .auth-switch {
   margin: var(--space-5) 0 0;
   font-size: 0.875rem;

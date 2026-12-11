@@ -3,6 +3,9 @@ import { RequireAuth } from './components/RequireAuth'
 import { SiteHeader } from './components/SiteHeader'
 import { AccountPage } from './pages/AccountPage'
 import { AuthPage } from './pages/AuthPage'
+import { CartPage } from './pages/CartPage'
+import { CheckoutPage } from './pages/CheckoutPage'
+import { OrderPage } from './pages/OrderPage'
 import { ProductPage } from './pages/ProductPage'
 import { StorePage } from './pages/StorePage'
 
@@ -19,6 +22,24 @@ export default function App() {
           <Route path="/product/:slug" element={<ProductPage />} />
           <Route path="/signin" element={<AuthPage mode="signin" />} />
           <Route path="/signup" element={<AuthPage mode="signup" />} />
+          {/* The cart works signed out; paying and orders need an account. */}
+          <Route path="/cart" element={<CartPage />} />
+          <Route
+            path="/checkout"
+            element={
+              <RequireAuth>
+                <CheckoutPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/orders/:id"
+            element={
+              <RequireAuth>
+                <OrderPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/account"
             element={

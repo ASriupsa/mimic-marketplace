@@ -30,13 +30,45 @@
 
 /* The search box's own styles are in SearchBox.css. */
 
-/* Right end of the top row: "Sign in | Create account", or the account email. */
+/* Right end of the top row: the cart, then the account links. */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-shrink: 0;
+  margin-left: auto; /* pushes them to the right edge */
+}
+
+.header-cart {
+  position: relative; /* the count badge is placed relative to the icon */
+  display: flex;
+}
+
+.header-cart:hover {
+  color: var(--color-accent);
+}
+
+/* A small yellow circle with the count, over the icon's top-right corner. */
+.header-cart-count {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.6rem;
+  min-width: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+/* "Sign in | Create account", or the account email. */
 .header-account {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex-shrink: 0;
-  margin-left: auto; /* pushes it to the right edge */
   font-size: 0.875rem;
   font-weight: 800;
   text-decoration: none;
