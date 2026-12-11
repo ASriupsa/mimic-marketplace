@@ -30,6 +30,40 @@
 
 /* The search box's own styles are in SearchBox.css. */
 
+/* Right end of the top row: "Sign in | Create account", or the account email. */
+.header-account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  margin-left: auto; /* pushes it to the right edge */
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.header-account a {
+  text-decoration: none;
+}
+
+.header-account a:hover,
+a.header-account:hover {
+  color: var(--color-accent);
+}
+
+.header-account-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Long addresses are cut short with "…"; the full one is on the account page. */
+.header-account-email {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The menu row: a dark band across the full width, links inside the page width. */
 .header-menu {
   display: flex;

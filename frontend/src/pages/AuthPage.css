@@ -1,0 +1,52 @@
+/* A narrow panel in the middle of the page, like Eneba's sign-in. */
+.auth {
+  max-width: 26rem;
+  margin: var(--space-6) auto;
+  padding: var(--space-6);
+  background: var(--color-surface);
+}
+
+.auth h1 {
+  margin-bottom: var(--space-5);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.auth-hint {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.auth-error {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* The backend's messages start lower-case (Go's convention for errors). */
+.auth-error::first-letter {
+  text-transform: uppercase;
+}
+
+.auth-switch {
+  margin: var(--space-5) 0 0;
+  font-size: 0.875rem;
+}
+
+.auth-switch a {
+  color: var(--color-accent);
+  font-weight: 800;
+}
