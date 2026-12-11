@@ -1,0 +1,111 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.home h2 {
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+/* ---- Banner ---- */
+
+.home-banner {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-6);
+  background: var(--color-surface-deep);
+}
+
+.home-banner-cover {
+  --cover-title-size: 1.75rem;
+}
+
+.home-banner-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.home-banner h2 {
+  font-size: 2.25rem;
+}
+
+.home-banner-body p {
+  max-width: 40rem;
+  margin: 0;
+}
+
+.home-banner-price {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.home-banner-price span {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* ---- Rows of games ---- */
+
+.home-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.home-row-link {
+  color: var(--color-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* One line of tiles. Columns of a fixed width that do not shrink, so a row
+   longer than the page scrolls sideways; scroll-snap stops each scroll at a
+   tile's edge rather than halfway through one. */
+.home-row-items {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 11.5rem;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.home-row-items > li {
+  display: flex; /* the tile fills the item's full height */
+  scroll-snap-align: start;
+}
+
+.home-row-items .tile {
+  width: 100%;
+}
+
+@media (max-width: 40rem) {
+  .home-banner {
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .home-banner-cover {
+    --cover-title-size: 0.9rem;
+  }
+
+  .home-banner h2 {
+    font-size: 1.5rem;
+  }
+
+  .home-row-items {
+    grid-auto-columns: 9rem;
+    gap: var(--space-3);
+  }
+}

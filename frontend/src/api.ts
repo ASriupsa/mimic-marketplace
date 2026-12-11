@@ -33,6 +33,40 @@ export type ProductsPage = {
   page_size: number
 }
 
+// ---- Homepage (backend/home.go) ----
+
+// A game in a homepage block. `&` (an intersection type) means: every field
+// of ProductCard, plus the ones listed here.
+export type HomeProduct = ProductCard & {
+  discount_percent: number | null // only set in the deals block
+}
+
+export type BannerBlock = {
+  type: 'banner'
+  id: number
+  title: string
+  text: string
+  product: HomeProduct
+}
+
+export type ProductsBlock = {
+  type: 'products'
+  id: number
+  title: string
+  link?: string // where "See all" goes; absent means no link
+  items: HomeProduct[]
+}
+
+// HomeBlock is a union: a value of one of the listed types. Each has a
+// `type` with a fixed string, so checking block.type tells TypeScript which
+// one it is (a "discriminated union"). The page also copes with a type it does
+// not know, since the server may add one before this code is updated.
+export type HomeBlock = BannerBlock | ProductsBlock
+
+export type Home = {
+  blocks: HomeBlock[]
+}
+
 // One seller's offer on the product page (productOffer in backend/product.go).
 export type ProductOffer = {
   id: number
@@ -120,6 +154,14 @@ export function useFilters() {
     queryKey: ['filters'],
     queryFn: ({ signal }) => fetchFilters(signal),
     staleTime: Infinity,
+  })
+}
+
+// useHome loads the homepage: the blocks, in order, with their content.
+export function useHome() {
+  return useQuery({
+    queryKey: ['home'],
+    queryFn: ({ signal }) => getJSON<Home>('/api/home', signal),
   })
 }
 

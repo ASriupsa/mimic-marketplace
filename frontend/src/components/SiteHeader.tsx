@@ -16,7 +16,7 @@ export function SiteHeader() {
   return (
     <header className="header">
       <div className="header-top">
-        <Link to="/store" className="header-logo" aria-label="Mimic Marketplace, go to the store">
+        <Link to="/" className="header-logo" aria-label="Mimic Marketplace, go to the homepage">
           <span className="header-logo-mark" aria-hidden="true">
             M
           </span>

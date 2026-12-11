@@ -1,10 +1,11 @@
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Route, Routes } from 'react-router'
 import { RequireAuth } from './components/RequireAuth'
 import { SiteHeader } from './components/SiteHeader'
 import { AccountPage } from './pages/AccountPage'
 import { AuthPage } from './pages/AuthPage'
 import { CartPage } from './pages/CartPage'
 import { CheckoutPage } from './pages/CheckoutPage'
+import { HomePage } from './pages/HomePage'
 import { OrderPage } from './pages/OrderPage'
 import { ProductPage } from './pages/ProductPage'
 import { StorePage } from './pages/StorePage'
@@ -16,8 +17,7 @@ export default function App() {
       <SiteHeader />
       <main className="page">
         <Routes>
-          {/* No homepage until step 10; the store is the start page until then. */}
-          <Route path="/" element={<Navigate to="/store" replace />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/store" element={<StorePage />} />
           <Route path="/product/:slug" element={<ProductPage />} />
           <Route path="/signin" element={<AuthPage mode="signin" />} />

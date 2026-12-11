@@ -75,6 +75,7 @@ func newMux(pool *pgxpool.Pool, payments paymentProvider) *http.ServeMux {
 	// The method in each pattern makes Go answer 405 Method Not Allowed for any other method.
 	mux.HandleFunc("GET /api/health", healthHandler(pool))
 	mux.HandleFunc("GET /api/filters", filtersHandler(pool))
+	mux.HandleFunc("GET /api/home", homeHandler(pool))
 	mux.HandleFunc("GET /api/products", productsHandler(pool))
 	mux.HandleFunc("GET /api/products/{slug}", productHandler(pool))
 	mux.HandleFunc("POST /api/auth/signup", signUpHandler(pool))

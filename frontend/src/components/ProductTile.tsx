@@ -8,12 +8,14 @@ type Props = {
   product: ProductCard
   // slug -> display name, built once by the page from /api/filters.
   platformNames: Map<string, string>
+  // How far the price is below the usual one; shown in the homepage's deals row.
+  discountPercent?: number | null
 }
 
 // ProductTile is one game in a results grid, laid out like Eneba's cards:
-// cover, platform strip, name, offer count, "From" price. The Store uses it
-// now; Search (step 6) will show the same tiles.
-export function ProductTile({ product, platformNames }: Props) {
+// cover, platform strip, name, offer count, "From" price. Used by the store
+// (and so by search results) and by the homepage's rows.
+export function ProductTile({ product, platformNames, discountPercent }: Props) {
   const platforms = product.platforms.map((slug) => platformNames.get(slug) ?? slug).join(', ')
 
   return (
@@ -25,7 +27,15 @@ export function ProductTile({ product, platformNames }: Props) {
         <p className="tile-offers">
           {product.offer_count} {product.offer_count === 1 ? 'offer' : 'offers'}
         </p>
-        <p className="tile-from">From</p>
+        <p className="tile-from">
+          From
+          {/* != null is true for both null and undefined, and keeps 0 visible. */}
+          {discountPercent != null && (
+            <span className="tile-discount" title="Below the usual price">
+              −{discountPercent}%
+            </span>
+          )}
+        </p>
         <p className="tile-price">{formatCents(product.from_price_cents)}</p>
       </div>
     </Link>
